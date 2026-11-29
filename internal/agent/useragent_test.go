@@ -52,6 +52,24 @@ func TestAgentOf(t *testing.T) {
 	}
 }
 
+func TestMultiwordClientName(t *testing.T) {
+	for ua, want := range map[string]string{
+		"VelaShell Copilot/1.9.1":                    "velashell",
+		"VelaShellish Copilot/1.9.1":                 "VelaShellish Copilot",
+		"Example Desktop Client/2.4 (Windows) SDK/3": "Example Desktop Client",
+		"Example Desktop Client":                     "Example Desktop Client", // a name already recorded
+		"Example (Windows NT/10.0)":                  "Example",
+	} {
+		if got := usage.AgentOf(ua); got != want {
+			t.Errorf("%q: got %q want %q", ua, got, want)
+		}
+	}
+	a, _ := FindIn(ClientsIn(nil), "velashell")
+	if a == nil || a.Name != "VelaShell Copilot" || a.Icon != "terminal" {
+		t.Error("Routing and Usage need the full VelaShell Copilot name and terminal icon")
+	}
+}
+
 // Every agent's own gateway key (gateway.TokenFor) names it in usage: the
 // ones that send no User-Agent of their own (StepCode, jcode, Prime Agent,
 // Snow…) are told by that key alone (#1605's check of the class).
